@@ -146,17 +146,15 @@ function render(){
     for(const [p,vs] of list){shown+=vs.length;const k=VIS.push(vs)-1;sec+=card(p,vs,terms,k)}
     if(list.length)html+=`<details class="cat" id="${slug(n)}" data-n="${esc(n)}"${(act||OPEN.has(n))?' open':''}><summary><h2>${esc(n)} <small>${list.length} termék</small></h2></summary><div class="grid">${sec}</div><a class="top" href="#top">↑ vissza a tetejére</a></details>`;
   }
-  if(html&&!act)html=`<button type="button" class="tog" id="tog">${OPEN.size===G.length?'Összes becsukása':'Összes kinyitása'}</button>`+html;
   out.innerHTML=html||`<p class="empty">Nincs találat a megadott keresésre és szűrőkre. Próbálj rövidebb szót, vagy töröld a szűrőket.</p>`;
   st.textContent=act?`${shown} tétel látható`:'';
   clr.hidden=!(act||so);
   for(const el of [fc,fp,fs])el.classList.toggle('on',!!el.value);
 }
-out.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.cat')||ACT)return;d.open?OPEN.add(d.dataset.n):OPEN.delete(d.dataset.n);const t=document.getElementById('tog');if(t)t.textContent=OPEN.size===G.length?'Összes becsukása':'Összes kinyitása'},true);
+out.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.cat')||ACT)return;if(d.open){if(OPEN.has(d.dataset.n)&&OPEN.size===1)return;OPEN.clear();OPEN.add(d.dataset.n);for(const o of out.querySelectorAll('details.cat[open]'))if(o!==d)o.open=false;requestAnimationFrame(()=>{const r=d.getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)d.scrollIntoView({block:'start'})})}else OPEN.delete(d.dataset.n)},true);
 out.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const k=+c.dataset.k,i=+c.dataset.i;
   for(const b of c.parentNode.children)b.setAttribute('aria-checked',String(b===c));
   document.getElementById('s'+k).innerHTML=selHtml(VIS[k][i]);});
-document.addEventListener('click',e=>{if(e.target.id!=='tog')return;if(OPEN.size===G.length)OPEN.clear();else for(const [n] of G)OPEN.add(n);render()});
 out.addEventListener('keydown',e=>{const c=e.target.closest('.chip');if(!c||!['ArrowRight','ArrowLeft'].includes(e.key))return;const s=e.key==='ArrowRight'?c.nextElementSibling:c.previousElementSibling;if(s){s.focus();s.click();e.preventDefault()}});
 for(const el of [fc,fp,fs])el.addEventListener('change',()=>{render();window.scrollTo({top:0})});
 let tm;q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(render,120)});
