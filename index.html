@@ -93,7 +93,7 @@ footer{border-top:1px solid var(--line);margin-top:40px;color:var(--mute);font-s
 </style>
 <div style="padding:0 max(5vw,16px)"><p class="note"><b>A képek csak bemutató jellegűek</b> – a valódi termék megjelenése (márka, szín, kivitel) eltérhet.</p></div>
 <main class="band" style="padding-top:0"><div class="wrap" id="out"></div></main>
-<footer class="band"><div class="wrap">A mennyiségek a 2026. augusztus 11-i leltár szerintiek; azóta eltérhetnek. A „csomag (10 db)” jellegű tételeknél az ár egy csomagra vonatkozik. A termékfotók csak bemutató jellegűek, a valódi termék megjelenése eltérhet. A képek a Zár-Vasalás ’97 Zrt., a Wolker Szerszám Nagykereskedés, a Hungária-Karnis Kft. (Trotex), a Praktiker, az OBI és további partnereink katalógusából származnak, engedélyükkel.</div></footer>
+<footer class="band"><div class="wrap">A mennyiségek a 2026. augusztus 11-i leltár szerintiek; azóta eltérhetnek. A „csomag (10 db)” jellegű tételeknél az ár egy csomagra vonatkozik. A termékfotók csak bemutató jellegűek, a valódi termék megjelenése eltérhet.</div></footer>
 
 <script>
 {
@@ -116,7 +116,7 @@ function hl(name,terms){if(!terms.length)return esc(name);
   let r='',on=false;for(let i=0;i<name.length;i++){if(marks[i]&&!on){r+='<mark>';on=true}if(!marks[i]&&on){r+='</mark>';on=false}r+=esc(name[i])}return r+(on?'</mark>':'')}
 const selHtml=r=>`<span class="vn">${esc(r[0])}</span><span class="qt">Készlet: ${esc(unit(r[1],r[2]))}</span><span class="pr">${esc(nf.format(r[3]))} Ft<small>/${esc(priceUnit(r[2]))}</small></span>`;
 const range=v=>{const p=v.map(r=>r[3]);const a=Math.min(...p),b=Math.max(...p);return a===b?nf.format(a)+' Ft':nf.format(a)+'–'+nf.format(b)+' Ft'};
-let VIS=[];const OPEN=new Set();let ACT=false;
+let VIS=[];const OPEN=new Set([D[0][0]]);let ACT=false;
 function card(p,vs,terms,k){
   const pic=`<span class="pic${p.ph?' ph':''}">${p.ph?`<img src="${esc(p.ph)}" alt="" loading="lazy" width="112" height="112">`:svg(p.ic,'')}</span>`;
   const many=p.v.length>1;
