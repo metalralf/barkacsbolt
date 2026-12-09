@@ -78,6 +78,15 @@ button,input{font:inherit;color:inherit}
 .sel .pr small{font-weight:500;font-size:13px;color:var(--mute)}
 mark{background:light-dark(#ffe08a,#6b5300);color:inherit;border-radius:2px}
 .empty{padding:40px 0;font-size:18px;color:var(--mute)}
+.cat>summary{list-style:none;cursor:pointer;border-radius:6px;outline-offset:4px}
+.cat>summary::-webkit-details-marker{display:none}
+.cat>summary h2{margin:0}
+.cat[open]>summary h2{margin-bottom:12px}
+.cat>summary h2::after{content:"";width:10px;height:10px;border:solid var(--mute);border-width:0 2.5px 2.5px 0;transform:rotate(-45deg);align-self:center;margin-left:auto;transition:transform .15s}
+.cat[open]>summary h2::after{transform:rotate(45deg)}
+.cat>summary:hover h2{color:var(--red)}
+.cat:not([open]){padding-bottom:4px;border-bottom:1px solid rgba(127,127,127,.25)}
+.tog{background:none;border:0;color:var(--mute);font:inherit;font-size:14px;cursor:pointer;text-decoration:underline;padding:0;margin-top:14px}
 .top{display:inline-block;margin-top:12px;font-size:14px;color:var(--mute)}
 footer{border-top:1px solid var(--line);margin-top:40px;color:var(--mute);font-size:14px}
 
@@ -107,7 +116,7 @@ function hl(name,terms){if(!terms.length)return esc(name);
   let r='',on=false;for(let i=0;i<name.length;i++){if(marks[i]&&!on){r+='<mark>';on=true}if(!marks[i]&&on){r+='</mark>';on=false}r+=esc(name[i])}return r+(on?'</mark>':'')}
 const selHtml=r=>`<span class="vn">${esc(r[0])}</span><span class="qt">Készlet: ${esc(unit(r[1],r[2]))}</span><span class="pr">${esc(nf.format(r[3]))} Ft<small>/${esc(priceUnit(r[2]))}</small></span>`;
 const range=v=>{const p=v.map(r=>r[3]);const a=Math.min(...p),b=Math.max(...p);return a===b?nf.format(a)+' Ft':nf.format(a)+'–'+nf.format(b)+' Ft'};
-let VIS=[];
+let VIS=[];const OPEN=new Set();let ACT=false;
 function card(p,vs,terms,k){
   const pic=`<span class="pic${p.ph?' ph':''}">${p.ph?`<img src="${esc(p.ph)}" alt="" loading="lazy" width="112" height="112">`:svg(p.ic,'')}</span>`;
   const many=p.v.length>1;
@@ -121,7 +130,7 @@ function match(name,terms){const f=fold(name),N=toks(f);
 function render(){
   const terms=fold(q.value.trim()).split(/\s+/).filter(Boolean);
   const only=fc.value,[pa,pb]=fp.value?fp.value.split('-').map(Number):[0,0],so=fs.value;
-  let shown=0,html='';VIS=[];
+  let shown=0,html='';VIS=[];const act=!!(terms.length||only||fp.value);ACT=act;
   for(const [n,ps] of G){
     if(only&&only!==n)continue;
     const list=[];
@@ -135,17 +144,19 @@ function render(){
     if(so==='stock')list.sort((a,b)=>b[1].reduce((s,r)=>s+r[1],0)-a[1].reduce((s,r)=>s+r[1],0));
     let sec='';
     for(const [p,vs] of list){shown+=vs.length;const k=VIS.push(vs)-1;sec+=card(p,vs,terms,k)}
-    if(list.length)html+=`<section class="cat" id="${slug(n)}"><h2>${esc(n)} <small>${list.length} termék</small></h2><div class="grid">${sec}</div><a class="top" href="#top">↑ vissza a tetejére</a></section>`;
+    if(list.length)html+=`<details class="cat" id="${slug(n)}" data-n="${esc(n)}"${(act||OPEN.has(n))?' open':''}><summary><h2>${esc(n)} <small>${list.length} termék</small></h2></summary><div class="grid">${sec}</div><a class="top" href="#top">↑ vissza a tetejére</a></details>`;
   }
+  if(html&&!act)html=`<button type="button" class="tog" id="tog">${OPEN.size===G.length?'Összes becsukása':'Összes kinyitása'}</button>`+html;
   out.innerHTML=html||`<p class="empty">Nincs találat a megadott keresésre és szűrőkre. Próbálj rövidebb szót, vagy töröld a szűrőket.</p>`;
-  const act=terms.length||only||fp.value;
   st.textContent=act?`${shown} tétel látható`:'';
   clr.hidden=!(act||so);
   for(const el of [fc,fp,fs])el.classList.toggle('on',!!el.value);
 }
+out.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.cat')||ACT)return;d.open?OPEN.add(d.dataset.n):OPEN.delete(d.dataset.n);const t=document.getElementById('tog');if(t)t.textContent=OPEN.size===G.length?'Összes becsukása':'Összes kinyitása'},true);
 out.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;const k=+c.dataset.k,i=+c.dataset.i;
   for(const b of c.parentNode.children)b.setAttribute('aria-checked',String(b===c));
   document.getElementById('s'+k).innerHTML=selHtml(VIS[k][i]);});
+document.addEventListener('click',e=>{if(e.target.id!=='tog')return;if(OPEN.size===G.length)OPEN.clear();else for(const [n] of G)OPEN.add(n);render()});
 out.addEventListener('keydown',e=>{const c=e.target.closest('.chip');if(!c||!['ArrowRight','ArrowLeft'].includes(e.key))return;const s=e.key==='ArrowRight'?c.nextElementSibling:c.previousElementSibling;if(s){s.focus();s.click();e.preventDefault()}});
 for(const el of [fc,fp,fs])el.addEventListener('change',()=>{render();window.scrollTo({top:0})});
 let tm;q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(render,120)});
